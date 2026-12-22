@@ -181,7 +181,7 @@ export default {
         try{
           const r=await env.DB.prepare(`INSERT INTO plans(plan_code,plan_name,description,price_amount,price_currency,billing_period,wallet_limit,node_limit,history_limit,features_json,is_active,is_public,sort_order,updated_at)
             VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)`).bind(code,name,clean(b.description,500),String(b.price_amount??'0'),clean(b.price_currency||'PI',8).toUpperCase(),['monthly','yearly','lifetime'].includes(b.billing_period)?b.billing_period:'monthly',walletLimit,nodeLimit,historyLimitValue,JSON.stringify(b.features||{}),b.is_active===false?0:1,b.is_public===false?0:1,Math.floor(Number(b.sort_order||0))).run();
-          await env.DB.prepare('UPDATE plans SET sync_cooldown_seconds=? WHERE id=?').bind(Math.max(0,Math.min(86400,Math.floor(Number(b.sync_cooldown_seconds??60)))),r.meta.last_row_id).run();
+          await env.DB.prepare('UPDATE plans SET sync_cooldown_seconds=? WHERE id=?').bind(Math.max(0,Math.min(86400,Math.floor(Number(b.sync_cooldown_seconds??(code==='BASIC'?30:code==='PREMIUM'?15:60)))),r.meta.last_row_id).run();
           return json({success:true,plan_id:r.meta.last_row_id,message:'Đã tạo gói dịch vụ.'},201);
         }catch(e){if(/unique/i.test(String(e.message)))return error('Mã gói đã tồn tại.',409);throw e;}
       }
@@ -786,7 +786,10 @@ async function ensureMemberSchema(env){
   const walletCols=await env.DB.prepare('PRAGMA table_info(wallets)').all();
   if(!(walletCols.results||[]).some(x=>x.name==='member_id'))await env.DB.prepare('ALTER TABLE wallets ADD COLUMN member_id INTEGER').run();
   const planCols=await env.DB.prepare('PRAGMA table_info(plans)').all();
-  if(!(planCols.results||[]).some(x=>x.name==='sync_cooldown_seconds'))await env.DB.prepare('ALTER TABLE plans ADD COLUMN sync_cooldown_seconds INTEGER NOT NULL DEFAULT 60').run();
+  if(!(planCols.results||[]).some(x=>x.name==='sync_cooldown_seconds')){
+    await env.DB.prepare('ALTER TABLE plans ADD COLUMN sync_cooldown_seconds INTEGER NOT NULL DEFAULT 60').run();
+    await env.DB.prepare("UPDATE plans SET sync_cooldown_seconds=CASE UPPER(plan_code) WHEN 'BASIC' THEN 30 WHEN 'PREMIUM' THEN 15 ELSE 60 END").run();
+  }
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_wallets_member_id ON wallets(member_id)').run();
   memberSchemaReady=true;
 }
