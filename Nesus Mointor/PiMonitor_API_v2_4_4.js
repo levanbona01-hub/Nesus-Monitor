@@ -128,7 +128,7 @@ export default {
         }
         return error('Không tìm thấy API thành viên.',404);
       }
-      const auth = authorize(request, env); if (auth) return auth;
+      const auth = await authorizeAdmin(request, env); if (auth) return auth;
       // Beta foundation admin APIs. These remain ADMIN_KEY-only until Pi Auth + member authorization is enabled.
       await ensureMemberSchema(env);
       if(url.pathname==='/api/admin/members' && method==='GET'){
@@ -796,7 +796,7 @@ async function verifyPiAccessToken(token,env){
   if(!accessToken||accessToken.length>4096)return null;
   const headers={Authorization:'Bearer '+accessToken,Accept:'application/json'};
   if(env.PI_API_KEY)headers['X-Pi-API-Key']=env.PI_API_KEY;
-  const response=await fetch('https://api.minepi.com/v2/me',{headers});
+  const response=await fetch((env.PI_AUTH_API_BASE||'https://api.testnet.minepi.com')+'/v2/me',{headers});
   if(!response.ok)return null;
   const data=await response.json();
   if(!data||!data.uid)return null;
@@ -809,6 +809,20 @@ async function authenticateMember(req,env){
   const member=await env.DB.prepare('SELECT * FROM members WHERE pi_uid=?').bind(identity.uid).first();
   if(!member)return {error:error('Chưa khởi tạo hồ sơ thành viên. Hãy đăng nhập lại.',401)};
   return {member};
+}
+async function authorizeAdmin(req,env){
+  const keyAuth=authorize(req,env);
+  if(!keyAuth)return null;
+  try{
+    await ensureMemberSchema(env);
+    const h=req.headers.get('Authorization')||'',token=h.startsWith('Bearer ')?h.slice(7).trim():'';
+    const identity=await verifyPiAccessToken(token,env);
+    if(identity){
+      const member=await env.DB.prepare("SELECT role,status FROM members WHERE pi_uid=?").bind(identity.uid).first();
+      if(member&&member.role==='admin'&&member.status==='active')return null;
+    }
+  }catch(e){console.error('Pi admin authorization failed:',String(e?.message||e));}
+  return keyAuth;
 }
 function authorize(req,env){if(!env.ADMIN_KEY)return error('Worker chưa cấu hình Secret ADMIN_KEY.',503);const h=req.headers.get('Authorization')||'',v=h.startsWith('Bearer ')?h.slice(7).trim():'';if(v.length!==env.ADMIN_KEY.length)return error('Không có quyền truy cập. ADMIN_KEY không hợp lệ.',401);let d=0;for(let i=0;i<v.length;i++)d|=v.charCodeAt(i)^env.ADMIN_KEY.charCodeAt(i);return d?error('Không có quyền truy cập. ADMIN_KEY không hợp lệ.',401):null;}
 async function readJson(req){try{const x=await req.json();if(!x||typeof x!=='object'||Array.isArray(x))throw 0;return x;}catch{throw new Error('Nội dung yêu cầu phải là JSON hợp lệ.');}}
