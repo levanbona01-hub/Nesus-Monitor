@@ -28,8 +28,116 @@ export default {
         const r = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
         return json({ success: true, version: '2.4.4', database: 'pi-monitoring-db', tables: (r.results || []).map(x => x.name) });
       }
+      // Member authentication and self-service APIs. Wallet data is read from Pi Mainnet.
+      if (url.pathname === '/api/member/session' && method === 'POST') {
+        await ensureMemberSchema(env);
+        const b = await readJson(request), identity = await verifyPiAccessToken(b.accessToken, env);
+        if (!identity) return error('Phiên đăng nhập Pi không hợp lệ hoặc đã hết hạn.',401);
+        await env.DB.prepare(`INSERT INTO members(pi_uid,username,role,status,created_at,last_login_at)
+          VALUES(?,?,'member','active',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+          ON CONFLICT(pi_uid) DO UPDATE SET username=excluded.username,last_login_at=CURRENT_TIMESTAMP`)
+          .bind(String(identity.uid),clean(identity.username,100)).run();
+        const member=await env.DB.prepare('SELECT id,pi_uid,username,role,status FROM members WHERE pi_uid=?').bind(String(identity.uid)).first();
+        if(!member || member.status!=='active') return error('Tài khoản thành viên đã bị khóa.',403);
+        return json({success:true,member});
+      }
+      if (url.pathname.startsWith('/api/member/')) {
+        await ensureMemberSchema(env);
+        const memberAuth = await authenticateMember(request,env);
+        if (memberAuth.error) return memberAuth.error;
+        const member=memberAuth.member;
+        if(member.status!=='active') return error('Tài khoản thành viên đã bị khóa.',403);
+        if(url.pathname==='/api/member/me' && method==='GET'){
+          const info=await env.DB.prepare(`SELECT m.id,m.pi_uid,m.username,m.role,m.status,m.created_at,m.last_login_at,
+            p.plan_code,p.plan_name,p.wallet_limit,p.history_limit,p.sync_cooldown_seconds,
+            (SELECT COUNT(*) FROM wallets w WHERE w.member_id=m.id) AS wallet_count
+            FROM members m LEFT JOIN plans p ON p.id=m.plan_id WHERE m.id=?`).bind(member.id).first();
+          return json({success:true,member:info});
+        }
+        if(url.pathname==='/api/member/wallets' && method==='GET'){
+          const r=await env.DB.prepare(`SELECT w.id,w.wallet_name,w.address,w.history_mode,w.history_limit,w.enabled,w.created_at,
+            a.available_pi,a.locked_pi,a.lock_count,a.total_pi_assets,a.updated_at AS balance_updated_at,
+            s.last_sync_at,s.last_success_at,s.last_error,s.sync_status,s.total_effects,s.scanned_effects,s.history_complete
+            FROM wallets w LEFT JOIN wallet_accounts a ON a.wallet_id=w.id
+            LEFT JOIN wallet_sync_state s ON s.wallet_id=w.id WHERE w.member_id=? ORDER BY w.id DESC`).bind(member.id).all();
+          return json({success:true,wallets:r.results||[]});
+        }
+        if(url.pathname==='/api/member/wallets' && method==='POST'){
+          const b=await readJson(request),name=clean(b.wallet_name,100),address=String(b.address||'').trim().toUpperCase();
+          if(!name)return error('Vui lòng nhập tên ví.',400);
+          if(!validAddress(address))return error('Địa chỉ ví Pi không hợp lệ.',400);
+          const plan=await env.DB.prepare('SELECT wallet_limit,history_limit FROM plans WHERE id=(SELECT plan_id FROM members WHERE id=?)').bind(member.id).first();
+          const limit=Math.max(0,Number(plan?.wallet_limit??1));
+          const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM wallets WHERE member_id=?').bind(member.id).first();
+          if(Number(count?.n||0)>=limit)return error('Đã đạt giới hạn số ví của gói dịch vụ.',403);
+          const mode=historyMode(b.history_mode),history=historyLimit(plan?.history_limit??DEFAULT_LIMIT);
+          try{
+            const r=await env.DB.prepare('INSERT INTO wallets(wallet_name,address,history_mode,history_limit,enabled,member_id,updated_at) VALUES(?,?,?, ?,1,?,CURRENT_TIMESTAMP)')
+              .bind(name,address,mode,history,member.id).run();
+            const id=r.meta.last_row_id;
+            await env.DB.prepare(`INSERT INTO wallet_sync_state(wallet_id,history_mode,history_limit,sync_status,updated_at) VALUES(?,?,?,'pending',CURRENT_TIMESTAMP)`)
+              .bind(id,mode,history).run();
+            return json({success:true,wallet_id:id,message:'Đã thêm ví.'},201);
+          }catch(e){if(/unique/i.test(String(e.message)))return error('Địa chỉ ví này đã được đăng ký.',409);throw e;}
+        }
+        const memberWallet=url.pathname.match(/^\/api\/member\/wallets\/(\d+)$/);
+        if(memberWallet && method==='PATCH'){
+          const id=Number(memberWallet[1]),wallet=await env.DB.prepare('SELECT * FROM wallets WHERE id=? AND member_id=?').bind(id,member.id).first();
+          if(!wallet)return error('Không tìm thấy ví thuộc tài khoản này.',404);
+          const b=await readJson(request),name=b.wallet_name===undefined?wallet.wallet_name:clean(b.wallet_name,100);
+          if(!name)return error('Tên ví không được để trống.',400);
+          const enabled=b.enabled===undefined?wallet.enabled:(b.enabled?1:0);
+          await env.DB.prepare('UPDATE wallets SET wallet_name=?,enabled=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND member_id=?').bind(name,enabled,id,member.id).run();
+          return json({success:true,message:'Đã cập nhật ví.'});
+        }
+        if(url.pathname==='/api/member/sync' && method==='POST'){
+          const plan=await env.DB.prepare(`SELECT p.plan_code,p.sync_cooldown_seconds,m.cooldown_override_seconds,m.last_sync_requested_at
+            FROM members m LEFT JOIN plans p ON p.id=m.plan_id WHERE m.id=?`).bind(member.id).first();
+          const defaults={FREE:60,BASIC:30,PREMIUM:15};
+          const code=String(plan?.plan_code||'FREE').toUpperCase();
+          const cooldown=Math.max(0,Math.min(86400,Number(plan?.cooldown_override_seconds??plan?.sync_cooldown_seconds??defaults[code]??60)));
+          if(plan?.last_sync_requested_at){
+            const last=Date.parse(plan.last_sync_requested_at.replace(' ','T')+'Z');
+            const remain=Math.ceil((last+cooldown*1000-Date.now())/1000);
+            if(remain>0)return error(`Vui lòng chờ ${remain} giây trước lần đồng bộ tiếp theo.`,429);
+          }
+          const walletsResult=await env.DB.prepare('SELECT * FROM wallets WHERE member_id=? AND enabled=1 ORDER BY id').bind(member.id).all();
+          const owned=walletsResult.results||[];
+          if(!owned.length)return error('Tài khoản chưa có ví đang bật theo dõi.',400);
+          await env.DB.prepare('UPDATE members SET last_sync_requested_at=CURRENT_TIMESTAMP WHERE id=?').bind(member.id).run();
+          const results=[];
+          // One member action/request synchronizes every enabled wallet owned by that member.
+          for(const wallet of owned){
+            try{const result=await syncWallet(env,wallet);results.push({wallet_id:wallet.id,wallet_name:wallet.wallet_name,success:true,result});}
+            catch(e){results.push({wallet_id:wallet.id,wallet_name:wallet.wallet_name,success:false,error:String(e?.message||e)});}
+          }
+          return json({success:true,message:'Đã xử lý đồng bộ toàn bộ ví đang bật của thành viên.',total:owned.length,succeeded:results.filter(x=>x.success).length,failed:results.filter(x=>!x.success).length,results});
+        }
+        return error('Không tìm thấy API thành viên.',404);
+      }
       const auth = authorize(request, env); if (auth) return auth;
       // Beta foundation admin APIs. These remain ADMIN_KEY-only until Pi Auth + member authorization is enabled.
+      await ensureMemberSchema(env);
+      if(url.pathname==='/api/admin/members' && method==='GET'){
+        const r=await env.DB.prepare(`SELECT m.id,m.pi_uid,m.username,m.role,m.status,m.created_at,m.last_login_at,
+          p.plan_id,p.plan_code,p.plan_name,m.cooldown_override_seconds,
+          (SELECT COUNT(*) FROM wallets w WHERE w.member_id=m.id) AS wallet_count
+          FROM members m LEFT JOIN (SELECT p.*,p.id AS plan_id FROM plans p) p ON p.id=m.plan_id ORDER BY m.id DESC`).all();
+        return json({success:true,members:r.results||[]});
+      }
+      const memberAdmin=url.pathname.match(/^\/api\/admin\/members\/(\d+)$/);
+      if(memberAdmin && method==='PATCH'){
+        const id=Number(memberAdmin[1]),old=await env.DB.prepare('SELECT * FROM members WHERE id=?').bind(id).first();
+        if(!old)return error('Không tìm thấy thành viên.',404);
+        const b=await readJson(request),role=['admin','member'].includes(b.role)?b.role:old.role;
+        const status=['active','suspended'].includes(b.status)?b.status:old.status;
+        const planId=b.plan_id===undefined?old.plan_id:(b.plan_id===null||b.plan_id===''?null:Number(b.plan_id));
+        const cooldown=b.cooldown_override_seconds===undefined?old.cooldown_override_seconds:(b.cooldown_override_seconds===null||b.cooldown_override_seconds===''?null:Math.max(0,Math.min(86400,Math.floor(Number(b.cooldown_override_seconds)))));
+        if(planId!==null&&!Number.isInteger(planId))return error('Gói dịch vụ không hợp lệ.',400);
+        if(planId!==null&&!await env.DB.prepare('SELECT id FROM plans WHERE id=?').bind(planId).first())return error('Không tìm thấy gói dịch vụ.',404);
+        await env.DB.prepare('UPDATE members SET role=?,status=?,plan_id=?,cooldown_override_seconds=? WHERE id=?').bind(role,status,planId,cooldown,id).run();
+        return json({success:true,message:'Đã cập nhật thành viên.'});
+      }
       if (url.pathname === '/api/admin/settings' && method === 'GET') {
         const r = await env.DB.prepare('SELECT setting_key,setting_value,updated_at FROM app_settings ORDER BY setting_key').all();
         return json({success:true,settings:r.results||[]});
@@ -653,6 +761,40 @@ async function horizonAbsolute(url,maxAttempts=5) {
   throw last||new Error('Không thể kết nối Pi Horizon.');
 }
 async function horizonRecords(path,maxPages=20){let url=path,out=[],seen=new Set(),n=0;while(url&&n<maxPages&&!seen.has(url)){seen.add(url);const p=await horizon(url),a=p?._embedded?.records;if(!Array.isArray(a))throw new Error('Dữ liệu phân trang Pi Horizon không hợp lệ.');out.push(...a);n++;url=p?._links?.next?.href||'';if(a.length<PAGE_SIZE)break;}return out;}
+let memberSchemaReady=false;
+async function ensureMemberSchema(env){
+  if(memberSchemaReady)return;
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS members(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,pi_uid TEXT NOT NULL UNIQUE,username TEXT NOT NULL DEFAULT '',
+    role TEXT NOT NULL DEFAULT 'member',status TEXT NOT NULL DEFAULT 'active',plan_id INTEGER,
+    cooldown_override_seconds INTEGER,last_sync_requested_at TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_login_at TEXT)`).run();
+  const walletCols=await env.DB.prepare('PRAGMA table_info(wallets)').all();
+  if(!(walletCols.results||[]).some(x=>x.name==='member_id'))await env.DB.prepare('ALTER TABLE wallets ADD COLUMN member_id INTEGER').run();
+  const planCols=await env.DB.prepare('PRAGMA table_info(plans)').all();
+  if(!(planCols.results||[]).some(x=>x.name==='sync_cooldown_seconds'))await env.DB.prepare('ALTER TABLE plans ADD COLUMN sync_cooldown_seconds INTEGER NOT NULL DEFAULT 60').run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_wallets_member_id ON wallets(member_id)').run();
+  memberSchemaReady=true;
+}
+async function verifyPiAccessToken(token,env){
+  const accessToken=String(token||'').trim();
+  if(!accessToken||accessToken.length>4096)return null;
+  const headers={Authorization:'Bearer '+accessToken,Accept:'application/json'};
+  if(env.PI_API_KEY)headers['X-Pi-API-Key']=env.PI_API_KEY;
+  const response=await fetch('https://api.minepi.com/v2/me',{headers});
+  if(!response.ok)return null;
+  const data=await response.json();
+  if(!data||!data.uid)return null;
+  return {uid:String(data.uid),username:String(data.username||'Pi user')};
+}
+async function authenticateMember(req,env){
+  const h=req.headers.get('Authorization')||'',token=h.startsWith('Bearer ')?h.slice(7).trim():'';
+  const identity=await verifyPiAccessToken(token,env);
+  if(!identity)return {error:error('Cần đăng nhập lại bằng Pi Browser.',401)};
+  const member=await env.DB.prepare('SELECT * FROM members WHERE pi_uid=?').bind(identity.uid).first();
+  if(!member)return {error:error('Chưa khởi tạo hồ sơ thành viên. Hãy đăng nhập lại.',401)};
+  return {member};
+}
 function authorize(req,env){if(!env.ADMIN_KEY)return error('Worker chưa cấu hình Secret ADMIN_KEY.',503);const h=req.headers.get('Authorization')||'',v=h.startsWith('Bearer ')?h.slice(7).trim():'';if(v.length!==env.ADMIN_KEY.length)return error('Không có quyền truy cập. ADMIN_KEY không hợp lệ.',401);let d=0;for(let i=0;i<v.length;i++)d|=v.charCodeAt(i)^env.ADMIN_KEY.charCodeAt(i);return d?error('Không có quyền truy cập. ADMIN_KEY không hợp lệ.',401):null;}
 async function readJson(req){try{const x=await req.json();if(!x||typeof x!=='object'||Array.isArray(x))throw 0;return x;}catch{throw new Error('Nội dung yêu cầu phải là JSON hợp lệ.');}}
 function validAddress(s){return /^G[A-Z2-7]{55}$/.test(s||'');}
