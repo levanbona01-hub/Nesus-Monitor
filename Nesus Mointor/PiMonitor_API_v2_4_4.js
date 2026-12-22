@@ -38,7 +38,7 @@ export default {
         const b=await readJson(request), entries=Object.entries(b.settings||{});
         if(!entries.length) return error('Không có cài đặt nào để cập nhật.',400);
         if(entries.length>50) return error('Mỗi lần chỉ cập nhật tối đa 50 cài đặt.',400);
-        const allowed=/^(app_name|maintenance_mode|default_history_limit|default_sync_interval|telegram_enabled|notification_digest_minutes|support_url)$/;
+        const allowed=/^(app_name|default_history_limit|support_url)$/;
         const stmts=[];
         for(const [key,value] of entries){
           if(!allowed.test(key)) return error(`Không cho phép cập nhật khóa: ${key}`,400);
@@ -96,20 +96,6 @@ export default {
         const name=clean(b.server_name??old.server_name,100);
         await env.DB.prepare('UPDATE servers SET server_name=?,priority=?,status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(name,priority,status,id).run();
         return json({success:true,message:'Đã cập nhật cấu hình máy chủ.'});
-      }
-      if (url.pathname === '/api/admin/notification-templates' && method === 'GET') {
-        const r=await env.DB.prepare('SELECT * FROM notification_templates ORDER BY template_key,channel,version DESC').all();
-        return json({success:true,templates:r.results||[]});
-      }
-      if (url.pathname === '/api/admin/notification-templates' && method === 'POST') {
-        const b=await readJson(request), key=clean(b.template_key,80), channel=['telegram','in_app','push'].includes(b.channel)?b.channel:'telegram', body=String(b.body_template||'').slice(0,10000);
-        if(!key||!body)return error('Cần có mã mẫu và nội dung mẫu.',400);
-        const latest=await env.DB.prepare('SELECT MAX(version) AS v FROM notification_templates WHERE template_key=? AND channel=?').bind(key,channel).first();
-        const version=Number(latest?.v||0)+1;
-        const r=await env.DB.prepare(`INSERT INTO notification_templates(template_key,channel,version,title_template,body_template,variables_json,is_active)
-          VALUES(?,?,?,?,?,?,1)`).bind(key,channel,clean(b.title_template,300),body,JSON.stringify(Array.isArray(b.variables)?b.variables:[])).run();
-        await env.DB.prepare('UPDATE notification_templates SET is_active=0 WHERE template_key=? AND channel=? AND id<>?').bind(key,channel,r.meta.last_row_id).run();
-        return json({success:true,template_id:r.meta.last_row_id,version,message:'Đã lưu phiên bản mẫu mới.'},201);
       }
       if (url.pathname === '/api/wallets' && method === 'GET') {
         const r = await env.DB.prepare(`SELECT w.id,w.wallet_name,w.address,w.history_mode,w.history_limit,w.enabled,w.created_at,w.updated_at,
