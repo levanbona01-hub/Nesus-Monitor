@@ -81,6 +81,19 @@ export default {
           }catch(e){if(/unique/i.test(String(e.message)))return error('Địa chỉ ví này đã được đăng ký.',409);throw e;}
         }
         const memberWallet=url.pathname.match(/^\/api\/member\/wallets\/(\d+)$/);
+        if(memberWallet && method==='GET'){
+          const id=Number(memberWallet[1]),wallet=await env.DB.prepare('SELECT * FROM wallets WHERE id=? AND member_id=?').bind(id,member.id).first();
+          if(!wallet)return error('Không tìm thấy ví thuộc tài khoản này.',404);
+          const [account,tokens,claimables,history,logs,syncState]=await Promise.all([
+            env.DB.prepare('SELECT * FROM wallet_accounts WHERE wallet_id=?').bind(id).first(),
+            env.DB.prepare('SELECT * FROM wallet_tokens WHERE wallet_id=? ORDER BY asset_type,asset_code').bind(id).all(),
+            env.DB.prepare('SELECT * FROM wallet_claimables WHERE wallet_id=? ORDER BY unlock_at LIMIT 200').bind(id).all(),
+            env.DB.prepare('SELECT id,time_vn,time_utc,change_type,effect_type,asset_amount,fee_stroops,from_address,to_address,memo,tx_hash,asset_type,asset_code,enrich_status FROM wallet_history WHERE wallet_id=? ORDER BY time_utc DESC,id DESC LIMIT 100').bind(id).all(),
+            env.DB.prepare('SELECT id,status,duration_ms,detail,created_at FROM wallet_sync_logs WHERE wallet_id=? ORDER BY id DESC LIMIT 10').bind(id).all(),
+            env.DB.prepare('SELECT * FROM wallet_sync_state WHERE wallet_id=?').bind(id).first()
+          ]);
+          return json({success:true,wallet,account:account||null,tokens:tokens.results||[],claimables:claimables.results||[],history:history.results||[],logs:logs.results||[],sync_state:syncState||null});
+        }
         if(memberWallet && method==='PATCH'){
           const id=Number(memberWallet[1]),wallet=await env.DB.prepare('SELECT * FROM wallets WHERE id=? AND member_id=?').bind(id,member.id).first();
           if(!wallet)return error('Không tìm thấy ví thuộc tài khoản này.',404);
@@ -169,6 +182,7 @@ export default {
         try{
           const r=await env.DB.prepare(`INSERT INTO plans(plan_code,plan_name,description,price_amount,price_currency,billing_period,wallet_limit,node_limit,history_limit,features_json,is_active,is_public,sort_order,updated_at)
             VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)`).bind(code,name,clean(b.description,500),String(b.price_amount??'0'),clean(b.price_currency||'PI',8).toUpperCase(),['monthly','yearly','lifetime'].includes(b.billing_period)?b.billing_period:'monthly',walletLimit,nodeLimit,historyLimitValue,JSON.stringify(b.features||{}),b.is_active===false?0:1,b.is_public===false?0:1,Math.floor(Number(b.sort_order||0))).run();
+          await env.DB.prepare('UPDATE plans SET sync_cooldown_seconds=? WHERE id=?').bind(Math.max(0,Math.min(86400,Math.floor(Number(b.sync_cooldown_seconds??60)))),r.meta.last_row_id).run();
           return json({success:true,plan_id:r.meta.last_row_id,message:'Đã tạo gói dịch vụ.'},201);
         }catch(e){if(/unique/i.test(String(e.message)))return error('Mã gói đã tồn tại.',409);throw e;}
       }
@@ -179,6 +193,7 @@ export default {
         const b=await readJson(request);
         const n={plan_name:clean(b.plan_name??old.plan_name,80),description:clean(b.description??old.description,500),price_amount:String(b.price_amount??old.price_amount),price_currency:clean(b.price_currency??old.price_currency,8).toUpperCase(),billing_period:['monthly','yearly','lifetime'].includes(b.billing_period)?b.billing_period:old.billing_period,wallet_limit:b.wallet_limit===undefined?old.wallet_limit:Math.max(0,Math.min(10000,Math.floor(Number(b.wallet_limit)))),node_limit:b.node_limit===undefined?old.node_limit:Math.max(0,Math.min(10000,Math.floor(Number(b.node_limit)))),history_limit:b.history_limit===undefined?old.history_limit:Math.max(1,Math.min(1000000,Math.floor(Number(b.history_limit)))),features_json:b.features===undefined?old.features_json:JSON.stringify(b.features),is_active:b.is_active===undefined?old.is_active:(b.is_active?1:0),is_public:b.is_public===undefined?old.is_public:(b.is_public?1:0),sort_order:b.sort_order===undefined?old.sort_order:Math.floor(Number(b.sort_order))};
         await env.DB.prepare(`UPDATE plans SET plan_name=?,description=?,price_amount=?,price_currency=?,billing_period=?,wallet_limit=?,node_limit=?,history_limit=?,features_json=?,is_active=?,is_public=?,sort_order=?,updated_at=CURRENT_TIMESTAMP WHERE id=?`).bind(n.plan_name,n.description,n.price_amount,n.price_currency,n.billing_period,n.wallet_limit,n.node_limit,n.history_limit,n.features_json,n.is_active,n.is_public,n.sort_order,id).run();
+        if(b.sync_cooldown_seconds!==undefined)await env.DB.prepare('UPDATE plans SET sync_cooldown_seconds=? WHERE id=?').bind(Math.max(0,Math.min(86400,Math.floor(Number(b.sync_cooldown_seconds)))),id).run();
         return json({success:true,message:'Đã cập nhật gói dịch vụ.'});
       }
       if (url.pathname === '/api/admin/servers' && method === 'GET') {
