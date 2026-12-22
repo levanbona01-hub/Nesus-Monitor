@@ -116,15 +116,15 @@ export default {
           }
           const walletsResult=await env.DB.prepare('SELECT * FROM wallets WHERE member_id=? ORDER BY id').bind(member.id).all();
           const owned=walletsResult.results||[];
-          if(!owned.length)return error('Tài khoản chưa có ví đang bật theo dõi.',400);
+          if(!owned.length)return error('Tài khoản chưa có ví.',400);
           const reservation=await env.DB.prepare("UPDATE members SET last_sync_requested_at=CURRENT_TIMESTAMP WHERE id=? AND (last_sync_requested_at IS NULL OR datetime(last_sync_requested_at,'+' || ? || ' seconds')<=CURRENT_TIMESTAMP)").bind(member.id,cooldown).run();
           if(!reservation.meta.changes)return error('Một yêu cầu đồng bộ khác vừa được gửi. Vui lòng chờ hết cooldown.',429);
-          // One member action/request synchronizes every enabled wallet owned by that member.
+          // One member action/request synchronizes every wallet owned by that member.
           const results=await Promise.all(owned.map(async wallet=>{
             try{return {wallet_id:wallet.id,wallet_name:wallet.wallet_name,success:true,result:await syncWallet(env,wallet)};}
             catch(e){return {wallet_id:wallet.id,wallet_name:wallet.wallet_name,success:false,error:String(e?.message||e)};}
           }));
-          return json({success:true,message:'Đã xử lý đồng bộ toàn bộ ví đang bật của thành viên.',total:owned.length,succeeded:results.filter(x=>x.success).length,failed:results.filter(x=>!x.success).length,results});
+          return json({success:true,message:'Đã xử lý đồng bộ toàn bộ ví của thành viên.',total:owned.length,succeeded:results.filter(x=>x.success).length,failed:results.filter(x=>!x.success).length,results});
         }
         return error('Không tìm thấy API thành viên.',404);
       }
