@@ -220,8 +220,18 @@ export default {
         await env.DB.prepare('UPDATE servers SET server_name=?,priority=?,status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(name,priority,status,id).run();
         return json({success:true,message:'Đã cập nhật cấu hình máy chủ.'});
       }
+      const walletOwnerMatch=url.pathname.match(/^\/api\/admin\/wallets\/(\d+)\/owner$/);
+      if(walletOwnerMatch && method==='PATCH'){
+        const id=Number(walletOwnerMatch[1]),b=await readJson(request);
+        const wallet=await env.DB.prepare('SELECT id FROM wallets WHERE id=?').bind(id).first();
+        if(!wallet)return error('Không tìm thấy ví.',404);
+        const memberId=b.member_id===null||b.member_id===''?null:Number(b.member_id);
+        if(memberId!==null&&(!Number.isInteger(memberId)||!await env.DB.prepare('SELECT id FROM members WHERE id=?').bind(memberId).first()))return error('Thành viên được chọn không hợp lệ.',400);
+        await env.DB.prepare('UPDATE wallets SET member_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=?').bind(memberId,id).run();
+        return json({success:true,message:'Đã cập nhật chủ sở hữu ví.'});
+      }
       if (url.pathname === '/api/wallets' && method === 'GET') {
-        const r = await env.DB.prepare(`SELECT w.id,w.wallet_name,w.address,w.history_mode,w.history_limit,w.enabled,w.created_at,w.updated_at,
+        const r = await env.DB.prepare(`SELECT w.id,w.wallet_name,w.address,w.history_mode,w.history_limit,w.enabled,w.member_id,w.created_at,w.updated_at,
           a.available_pi,a.locked_pi,a.lock_count,a.total_pi_assets,a.updated_at AS balance_updated_at,
           s.last_sync_at,s.last_success_at,s.last_error,s.sync_status,s.total_effects,s.scanned_effects,s.history_complete
           FROM wallets w LEFT JOIN wallet_accounts a ON a.wallet_id=w.id LEFT JOIN wallet_sync_state s ON s.wallet_id=w.id ORDER BY w.id DESC`).all();
