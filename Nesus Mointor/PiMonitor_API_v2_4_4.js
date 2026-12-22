@@ -182,7 +182,9 @@ export default {
         try{
           const r=await env.DB.prepare(`INSERT INTO plans(plan_code,plan_name,description,price_amount,price_currency,billing_period,wallet_limit,node_limit,history_limit,features_json,is_active,is_public,sort_order,updated_at)
             VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)`).bind(code,name,clean(b.description,500),String(b.price_amount??'0'),clean(b.price_currency||'PI',8).toUpperCase(),['monthly','yearly','lifetime'].includes(b.billing_period)?b.billing_period:'monthly',walletLimit,nodeLimit,historyLimitValue,JSON.stringify(b.features||{}),b.is_active===false?0:1,b.is_public===false?0:1,Math.floor(Number(b.sort_order||0))).run();
-          await env.DB.prepare('UPDATE plans SET sync_cooldown_seconds=? WHERE id=?').bind(Math.max(0,Math.min(86400,Math.floor(Number(b.sync_cooldown_seconds??(code==='BASIC'?30:code==='PREMIUM'?15:60)))),r.meta.last_row_id).run();
+          const cooldownDefault=code==='BASIC'?30:code==='PREMIUM'?15:60;
+          const cooldownSeconds=Math.max(0,Math.min(86400,Math.floor(Number(b.sync_cooldown_seconds??cooldownDefault))));
+          await env.DB.prepare('UPDATE plans SET sync_cooldown_seconds=? WHERE id=?').bind(cooldownSeconds,r.meta.last_row_id).run();
           return json({success:true,plan_id:r.meta.last_row_id,message:'Đã tạo gói dịch vụ.'},201);
         }catch(e){if(/unique/i.test(String(e.message)))return error('Mã gói đã tồn tại.',409);throw e;}
       }
