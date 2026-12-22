@@ -114,7 +114,7 @@ export default {
             const remain=Math.ceil((last+cooldown*1000-Date.now())/1000);
             if(remain>0)return error(`Vui lòng chờ ${remain} giây trước lần đồng bộ tiếp theo.`,429);
           }
-          const walletsResult=await env.DB.prepare('SELECT * FROM wallets WHERE member_id=? AND enabled=1 ORDER BY id').bind(member.id).all();
+          const walletsResult=await env.DB.prepare('SELECT * FROM wallets WHERE member_id=? ORDER BY id').bind(member.id).all();
           const owned=walletsResult.results||[];
           if(!owned.length)return error('Tài khoản chưa có ví đang bật theo dõi.',400);
           const reservation=await env.DB.prepare("UPDATE members SET last_sync_requested_at=CURRENT_TIMESTAMP WHERE id=? AND (last_sync_requested_at IS NULL OR datetime(last_sync_requested_at,'+' || ? || ' seconds')<=CURRENT_TIMESTAMP)").bind(member.id,cooldown).run();
