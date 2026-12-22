@@ -816,8 +816,11 @@ async function verifyPiAccessToken(token,env){
   const response=await fetch((env.PI_AUTH_API_BASE||'https://api.minepi.com')+'/v2/me',{headers});
   if(!response.ok)return null;
   const data=await response.json();
-  if(!data||!data.uid)return null;
-  return {uid:String(data.uid),username:String(data.username||'Pi user')};
+  // Pi Platform API returns the verified Pioneer inside data.user.
+  // Accept the direct UserDTO shape as a compatibility fallback.
+  const user=data?.user||data;
+  if(!user||!user.uid)return null;
+  return {uid:String(user.uid),username:String(user.username||'Pi user')};
 }
 async function authenticateMember(req,env){
   const h=req.headers.get('Authorization')||'',token=h.startsWith('Bearer ')?h.slice(7).trim():'';
