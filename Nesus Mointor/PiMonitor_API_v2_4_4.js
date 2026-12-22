@@ -24,6 +24,9 @@ export default {
     if (method === 'OPTIONS') return new Response(null, { status: 204, headers: cors() });
     try {
       if (url.pathname === '/' && method === 'GET') return json({ success: true, service: 'Pi Monitoring API', version: '2.4.4', message: 'Worker is running. Use /api/health.' });
+      if (url.pathname === '/api/public/config' && method === 'GET') {
+        return json({success:true,piSandbox:String(env.PI_SANDBOX??'true').toLowerCase()==='true',piAppConfigured:Boolean(env.PI_APP_ID)});
+      }
       if (url.pathname === '/api/health' && method === 'GET') {
         const r = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
         return json({ success: true, version: '2.4.4', database: 'pi-monitoring-db', tables: (r.results || []).map(x => x.name) });
