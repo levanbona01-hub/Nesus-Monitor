@@ -794,8 +794,7 @@ async function verifyPiAccessToken(token,env){
   const accessToken=String(token||'').trim();
   if(!accessToken||accessToken.length>4096)return null;
   const headers={Authorization:'Bearer '+accessToken,Accept:'application/json'};
-  if(env.PI_API_KEY)headers['X-Pi-API-Key']=env.PI_API_KEY;
-  const response=await fetch((env.PI_AUTH_API_BASE||'https://api.testnet.minepi.com')+'/v2/me',{headers});
+  const response=await fetch((env.PI_AUTH_API_BASE||'https://api.minepi.com')+'/v2/me',{headers});
   if(!response.ok)return null;
   const data=await response.json();
   if(!data||!data.uid)return null;
