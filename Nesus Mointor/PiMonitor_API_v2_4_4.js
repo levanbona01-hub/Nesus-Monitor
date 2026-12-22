@@ -1,6 +1,6 @@
 /**
  * Pi Monitor API v2.4.4 - OLDEST-FIRST HISTORY ENRICHMENT QUEUE
- * Bindings required: DB (D1 database pi-monitoring-db), ADMIN_KEY (Secret)
+ * Bindings required: DB (D1), OWNER_ADMIN_KEY (Secret); PI_API_KEY (Secret), PI_APP_ID and PI_SANDBOX (Variables) for Pi platform/payment integration
  * Existing wallet/history data is preserved. A small additive table stores history-enrichment progress.
  */
 const HORIZON = 'https://api.mainnet.minepi.com';
@@ -838,7 +838,7 @@ async function authorizeAdmin(req,env){
   }catch(e){console.error('Pi admin authorization failed:',String(e?.message||e));}
   return keyAuth;
 }
-function authorize(req,env){if(!env.ADMIN_KEY)return error('Worker chưa cấu hình Secret ADMIN_KEY.',503);const h=req.headers.get('Authorization')||'',v=h.startsWith('Bearer ')?h.slice(7).trim():'';if(v.length!==env.ADMIN_KEY.length)return error('Không có quyền truy cập. ADMIN_KEY không hợp lệ.',401);let d=0;for(let i=0;i<v.length;i++)d|=v.charCodeAt(i)^env.ADMIN_KEY.charCodeAt(i);return d?error('Không có quyền truy cập. ADMIN_KEY không hợp lệ.',401):null;}
+function authorize(req,env){const configured=String(env.OWNER_ADMIN_KEY||env.ADMIN_KEY||'');if(!configured)return error('Worker chưa cấu hình Secret OWNER_ADMIN_KEY.',503);const h=req.headers.get('Authorization')||'',v=h.startsWith('Bearer ')?h.slice(7).trim():'';if(v.length!==configured.length)return error('Không có quyền truy cập. OWNER_ADMIN_KEY không hợp lệ.',401);let d=0;for(let i=0;i<v.length;i++)d|=v.charCodeAt(i)^configured.charCodeAt(i);return d?error('Không có quyền truy cập. OWNER_ADMIN_KEY không hợp lệ.',401):null;}
 async function readJson(req){try{const x=await req.json();if(!x||typeof x!=='object'||Array.isArray(x))throw 0;return x;}catch{throw new Error('Nội dung yêu cầu phải là JSON hợp lệ.');}}
 function validAddress(s){return /^G[A-Z2-7]{55}$/.test(s||'');}
 function clean(s,n){return String(s||'').trim().slice(0,n);}
