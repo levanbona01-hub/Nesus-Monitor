@@ -118,18 +118,17 @@ export default {
           const owned=walletsResult.results||[];
           if(!owned.length)return error('Tài khoản chưa có ví đang bật theo dõi.',400);
           await env.DB.prepare('UPDATE members SET last_sync_requested_at=CURRENT_TIMESTAMP WHERE id=?').bind(member.id).run();
-          const results=[];
           // One member action/request synchronizes every enabled wallet owned by that member.
-          for(const wallet of owned){
-            try{const result=await syncWallet(env,wallet);results.push({wallet_id:wallet.id,wallet_name:wallet.wallet_name,success:true,result});}
-            catch(e){results.push({wallet_id:wallet.id,wallet_name:wallet.wallet_name,success:false,error:String(e?.message||e)});}
-          }
+          const results=await Promise.all(owned.map(async wallet=>{
+            try{return {wallet_id:wallet.id,wallet_name:wallet.wallet_name,success:true,result:await syncWallet(env,wallet)};}
+            catch(e){return {wallet_id:wallet.id,wallet_name:wallet.wallet_name,success:false,error:String(e?.message||e)};}
+          }));
           return json({success:true,message:'Đã xử lý đồng bộ toàn bộ ví đang bật của thành viên.',total:owned.length,succeeded:results.filter(x=>x.success).length,failed:results.filter(x=>!x.success).length,results});
         }
         return error('Không tìm thấy API thành viên.',404);
       }
       const auth = await authorizeAdmin(request, env); if (auth) return auth;
-      // Beta foundation admin APIs. These remain ADMIN_KEY-only until Pi Auth + member authorization is enabled.
+      // Admin APIs accept either the configured ADMIN_KEY or an active Pi-authenticated Admin account.
       await ensureMemberSchema(env);
       if(url.pathname==='/api/admin/members' && method==='GET'){
         const r=await env.DB.prepare(`SELECT m.id,m.pi_uid,m.username,m.role,m.status,m.created_at,m.last_login_at,
