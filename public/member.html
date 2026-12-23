@@ -8,17 +8,95 @@
 button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--txt);background:#1b2a45}button:disabled{opacity:.55;cursor:wait}.primary{background:linear-gradient(135deg,#3978e8,#5a9cff);border:0;color:#fff;font-weight:700}.danger{color:#ff9aa8;border-color:#633544;background:#321d2a}
 input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#0d1729;color:var(--txt);outline:none}.shell{max-width:1440px;margin:auto;padding:22px 20px 45px}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}.sidebar{position:sticky;top:16px;min-height:calc(100vh - 32px);padding:16px 12px;background:#101b2d;border:1px solid var(--line);border-radius:16px}.side-title{font-size:10px;letter-spacing:1.3px;color:var(--muted);font-weight:800;padding:8px 10px 12px}.side-nav{display:grid;gap:6px}.side-nav button{width:100%;text-align:left;background:transparent;border-color:transparent;color:#b7c7df;padding:11px 12px}.side-nav button.active{background:#20395f;border-color:#365b91;color:#fff}.side-nav button span{display:inline-block;width:25px}.main-content{min-width:0}.page-section{display:none}.page-section.active{display:block}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#6b9cff,#3c5bd5);display:grid;place-items:center;font-size:22px;font-weight:900}.brand h1{font-size:19px;margin:0}.brand p{font-size:11px;color:var(--muted);margin:2px 0}.card{background:linear-gradient(155deg,#17243b,#111a2b);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 10px 30px #0002}.login{max-width:450px;margin:10vh auto}.login h2{margin:22px 0 5px}.muted{color:var(--muted)}.hint{font-size:12px;color:var(--muted);margin-top:10px}.hero{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:4px 0 18px}.eyebrow{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);font-weight:800}.hero h2{font-size:26px;margin:4px 0}.hero p{margin:0;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:25px;font-weight:800;margin-top:6px}.section{margin-top:20px}.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.plan-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:linear-gradient(155deg,#192b47,#101b2d)}.plan-card.current{border-color:#5b9cff;box-shadow:0 0 0 1px #5b9cff44}.plan-price{font-size:25px;font-weight:800;margin:12px 0 4px}.plan-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}.plan-meta div{background:#0d1729;border-radius:9px;padding:9px}.plan-meta b{display:block;margin-top:3px}.plan-desc{min-height:38px;color:var(--muted)}.plan-card button{width:100%;margin-top:10px}.plan-card button:disabled{cursor:not-allowed;opacity:.7}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.sectionhead h3{font-size:16px;margin:0}.sectionhead p{font-size:12px;color:var(--muted);margin:3px 0}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:13px;background:#111a2a}.table{width:100%;border-collapse:collapse;min-width:760px}.table th{text-align:left;color:#91a5c5;font-size:10px;text-transform:uppercase;letter-spacing:.6px;background:#152139;padding:12px}.table td{padding:12px;border-top:1px solid #223149;vertical-align:middle}.pill{display:inline-flex;border-radius:99px;padding:4px 9px;font-size:11px;background:#26364f;color:#c5d5ee}.ok{color:#75e3bd;background:#12372f}.warn{color:#f3d18b;background:#3b3020}.off{color:#aab7cb;background:#293346}.addr{font:11px ui-monospace,monospace;color:#9fb2d1;margin-top:3px}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:11px;padding:7px 9px}.notice{border:1px solid #294665;background:#14263a;color:#b7d8ff;padding:12px 14px;border-radius:12px;font-size:12px;margin-top:15px}.formrow{display:grid;grid-template-columns:1fr 1.5fr auto;gap:9px;align-items:end}.field label{display:block;font-size:12px;font-weight:700;color:#bac9df;margin-bottom:6px}.detailgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.detailbox{background:#0d1729;border:1px solid var(--line);border-radius:11px;padding:12px}.detailbox b{display:block;font-size:16px;margin-top:4px}.toast{position:fixed;right:18px;bottom:18px;background:#1a2c45;border:1px solid #3b5275;border-radius:12px;padding:12px 16px;max-width:min(440px,calc(100vw - 36px));display:none;z-index:9;box-shadow:0 10px 35px #0006}.toast.show{display:block}[hidden]{display:none!important}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;min-height:0;padding:9px}.side-title{display:none}.side-nav{display:flex;overflow:auto}.side-nav button{white-space:nowrap;width:auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formrow{grid-template-columns:1fr}.detailgrid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.shell{padding:14px 11px 35px}.top{align-items:flex-start}.hero{align-items:flex-start;flex-direction:column}.grid{gap:8px}.card{padding:13px}.metric{font-size:21px}.sectionhead{align-items:flex-start;flex-direction:column}.detailgrid{grid-template-columns:1fr}}
+
+/* Mobile-first layout */
+@media(max-width:700px){
+ body{font-size:14px;padding-bottom:82px;background:var(--bg)}
+ .shell{padding:10px 10px 24px;max-width:100%;margin:0}
+ #app.shell{padding-bottom:96px}
+ .top{gap:8px;margin:0 0 14px;align-items:center}
+ .brand{gap:8px;min-width:0}
+ .logo{width:36px;height:36px;min-width:36px;border-radius:11px;font-size:19px}
+ .brand h1{font-size:16px;line-height:1.2}
+ .brand p{font-size:9px;letter-spacing:.4px}
+ #accountLabel{display:none}
+ #logout{padding:8px 10px;font-size:12px;white-space:nowrap}
+ .layout{display:block}
+ .sidebar{position:fixed;z-index:20;left:0;right:0;bottom:0;top:auto;min-height:0;height:auto;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-radius:16px 16px 0 0;border:1px solid #304463;border-bottom:0;background:rgba(12,23,40,.97);backdrop-filter:blur(16px);box-shadow:0 -8px 28px #0006}
+ .side-title{display:none}
+ .side-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible}
+ .side-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;padding:7px 2px;border-radius:10px;font-size:10px;line-height:1.2;white-space:normal;text-align:center}
+ .side-nav button span{width:auto;font-size:18px;line-height:1.2}
+ .side-nav button.active{background:#20395f;border-color:#365b91}
+ .main-content{width:100%;min-width:0}
+ .hero{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:2px 0 14px}
+ .hero h2{font-size:21px;line-height:1.25}
+ .hero p{font-size:12px}
+ #syncAll{width:100%;min-height:44px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .card{padding:12px;border-radius:13px}
+ .metric-label{font-size:11px;line-height:1.3}
+ .metric{font-size:clamp(17px,5vw,22px);overflow-wrap:anywhere}
+ .hint{font-size:11px;line-height:1.4}
+ .section{margin-top:15px}
+ .sectionhead{display:flex;flex-direction:row;align-items:center;gap:8px}
+ .sectionhead h3{font-size:15px}
+ .sectionhead p{font-size:11px}
+ .sectionhead button{font-size:11px;padding:8px 9px;white-space:nowrap}
+ .plan-grid{grid-template-columns:1fr;gap:10px}
+ .plan-card{padding:13px;border-radius:13px}
+ .plan-price{font-size:23px}
+ .plan-desc{min-height:0}
+ .plan-meta{gap:7px}
+ .formrow{grid-template-columns:1fr;gap:12px}
+ .formrow button{width:100%;min-height:44px}
+ input{min-height:44px;font-size:16px}
+ .notice{font-size:11px;padding:10px 11px;margin-top:12px}
+ .tablewrap{overflow:visible;border:0;background:transparent}
+ .table{display:block;width:100%;min-width:0;border-collapse:separate}
+ .table thead{display:none}
+ .table tbody{display:grid;gap:10px}
+ .table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#111a2a;border:1px solid var(--line);border-radius:13px;padding:8px 11px}
+ .table tbody td{display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px 5px;border-top:1px solid #223149;font-size:12px;overflow-wrap:anywhere}
+ .table tbody td:first-child{grid-column:1/-1;border-top:0}
+ .table tbody td:last-child{grid-column:1/-1}
+ #walletRows td:nth-child(1)::before{content:"ĐỊA CHỈ / TÊN VÍ";font-size:9px;letter-spacing:.5px;color:var(--muted)}
+ #walletRows td:nth-child(2)::before{content:"KHẢ DỤNG";font-size:9px;color:var(--muted)}
+ #walletRows td:nth-child(3)::before{content:"ĐANG KHÓA";font-size:9px;color:var(--muted)}
+ #walletRows td:nth-child(4)::before{content:"TỔNG PI";font-size:9px;color:var(--muted)}
+ #walletRows td:nth-child(5)::before{content:"TRẠNG THÁI";font-size:9px;color:var(--muted)}
+ #walletRows td:nth-child(6)::before{content:"ĐỒNG BỘ GẦN NHẤT";font-size:9px;color:var(--muted)}
+ #walletRows td:nth-child(7)::before{content:"";display:none}
+ #walletRows td:nth-child(7) button{width:100%;min-height:40px}
+ #detail{margin-top:12px}
+ .detailgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .detailbox{padding:9px}
+ .detailbox b{font-size:14px;overflow-wrap:anywhere}
+ #detail .sectionhead{align-items:flex-start}
+ #detail .sectionhead button{min-width:58px}
+ #detail .table tbody tr{grid-template-columns:1fr 1fr}
+ #detail .table tbody td{font-size:11px}
+}
+@media(max-width:360px){
+ .shell{padding-left:8px;padding-right:8px}
+ .side-nav button{font-size:9px}
+ .grid{gap:6px}
+ .metric{font-size:17px}
+ .detailgrid{grid-template-columns:1fr 1fr}
+}
+
 </style></head><body>
 <div id="login" class="shell"><div class="card login"><div class="brand"><div class="logo">π</div><div><h1>Nexus Monitor</h1><p>MEMBER DASHBOARD</p></div></div><h2>Đăng nhập bằng Pi</h2><p class="muted">Mở trang này trong Pi Browser và xác thực tài khoản Pi của bạn.</p><button id="loginBtn" class="primary" style="width:100%">Đăng nhập Pi</button><div class="hint">Không yêu cầu passphrase hoặc private key. Dữ liệu ví được truy vấn từ Pi Mainnet.</div></div></div>
 <div id="app" class="shell" hidden><header class="top"><div class="brand"><div class="logo">π</div><div><h1>Nexus Monitor</h1><p>TRUNG TÂM THÀNH VIÊN</p></div></div><div class="actions"><span id="accountLabel" class="muted"></span><button id="logout">Đăng xuất</button></div></header>
 <div class="layout"><aside class="sidebar"><div class="side-title">MENU THÀNH VIÊN</div><nav class="side-nav"><button class="active" data-page="overview"><span>⌂</span>Tổng quan</button><button data-page="wallets"><span>▣</span>Ví của tôi</button><button data-page="plans"><span>◇</span>Mua gói</button><button data-page="addwallet"><span>＋</span>Thêm địa chỉ ví</button></nav></aside><main class="main-content"><section id="page-overview" class="page-section active"><div class="hero"><div><div class="eyebrow">Member account</div><h2 id="welcome">Tổng quan tài khoản</h2><p id="planLabel">Đang tải thông tin gói dịch vụ…</p></div><button id="syncAll" class="primary">↻ Đồng bộ tất cả ví</button></div>
 <div class="grid"><div class="card"><div class="metric-label">Tổng số ví</div><div class="metric" id="mWallets">0</div><div class="hint">Ví thuộc tài khoản này</div></div><div class="card"><div class="metric-label">Tổng Pi</div><div class="metric" id="mTotal">0 π</div><div class="hint">Khả dụng + đang khóa</div></div><div class="card"><div class="metric-label">Pi khả dụng</div><div class="metric" id="mAvailable">0 π</div><div class="hint">Tổng từ các ví</div></div><div class="card"><div class="metric-label">Pi đang khóa</div><div class="metric" id="mLocked">0 π</div><div class="hint">Tổng từ các ví</div></div></div>
+<div class="notice">Một lần nhấn “Đồng bộ tất cả ví” sẽ gửi một yêu cầu đồng bộ cho toàn bộ ví thuộc tài khoản này. Không có nút đồng bộ riêng từng ví. Thời gian chờ giữa các lần đồng bộ phụ thuộc gói dịch vụ.</div>
 </section><section id="page-plans" class="page-section"><div class="section" id="plansSection"><div class="sectionhead"><div><h3>Gói dịch vụ</h3><p>Các gói đang được quản trị viên công khai.</p></div><button id="refreshPlans">↻ Làm mới gói</button></div><div id="plansStatus" class="notice">Đang tải danh sách gói…</div><div id="plansGrid" class="plan-grid"></div><div class="hint">Thanh toán Pi Testnet chưa được tích hợp. Bạn có thể xem các gói tại đây; chức năng mua sẽ được mở sau khi hoàn thiện thanh toán.</div></div>
 </section><section id="page-addwallet" class="page-section"><div class="section"><div class="sectionhead"><div><h3>Thêm địa chỉ ví</h3><p>Quản lý ví thuộc tài khoản thành viên.</p></div></div>
 <div id="addPanel" class="card"><div class="formrow"><div class="field"><label>Tên ví</label><input id="walletName" placeholder="Ví cá nhân"></div><div class="field"><label>Địa chỉ ví Pi Mainnet</label><input id="walletAddress" placeholder="G..."></div><button id="addWallet" class="primary">Lưu ví</button></div><div class="hint">Chỉ nhập địa chỉ công khai Pi. Không nhập passphrase/private key.</div></div>
 </section><section id="page-wallets" class="page-section"><div class="section"><div class="sectionhead"><div><h3>Ví của tôi</h3><p>Danh sách tất cả ví thuộc tài khoản.</p></div></div><div class="tablewrap"><table class="table"><thead><tr><th>Ví</th><th>Khả dụng</th><th>Đang khóa</th><th>Tổng Pi</th><th>Trạng thái</th><th>Đồng bộ gần nhất</th><th>Chi tiết</th></tr></thead><tbody id="walletRows"><tr><td colspan="7" class="muted">Đang tải…</td></tr></tbody></table></div></div></section>
 <div id="detail" class="section card" hidden><div class="sectionhead"><div><h3 id="detailTitle">Chi tiết ví</h3><p id="detailAddress" class="addr"></p></div><button id="closeDetail">Đóng</button></div><div class="detailgrid" id="detailMetrics"></div><div class="section"><h3>Token</h3><div class="tablewrap"><table class="table"><thead><tr><th>Tài sản</th><th>Tổng số dư</th><th>Khả dụng</th></tr></thead><tbody id="tokenRows"></tbody></table></div></div><div class="section"><h3>Khoản khóa</h3><div class="tablewrap"><table class="table"><thead><tr><th>Số lượng</th><th>Thời điểm mở khóa</th><th>Trạng thái</th></tr></thead><tbody id="claimRows"></tbody></table></div></div><div class="section"><h3>Lịch sử biến động gần đây</h3><div class="tablewrap"><table class="table"><thead><tr><th>Thời gian</th><th>Loại</th><th>Tài sản</th><th>Số lượng</th><th>Giao dịch</th></tr></thead><tbody id="historyRows"></tbody></table></div></div></div>
-<div class="notice">Một lần nhấn “Đồng bộ tất cả ví” sẽ gửi một yêu cầu đồng bộ cho toàn bộ ví thuộc tài khoản này. Không có nút đồng bộ riêng từng ví. Thời gian chờ giữa các lần đồng bộ phụ thuộc gói dịch vụ.</div></main></div>
+</main></div>
 <div id="toast" class="toast"></div>
 <script>
 const API='https://pi-monitoring-api.levanbona01.workers.dev';let accessToken='',member=null,wallets=[],plans=[];const $=id=>document.getElementById(id);const fmt=v=>Number(v||0).toLocaleString('vi-VN',{maximumFractionDigits:7});const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const short=s=>s?String(s).slice(0,8)+'…'+String(s).slice(-7):'—';function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4200)}
