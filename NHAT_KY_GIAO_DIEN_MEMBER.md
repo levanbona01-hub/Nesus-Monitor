@@ -89,9 +89,9 @@
 
 - [x] Tiếp nhận mô tả chi tiết và cập nhật vào tài liệu.
 - [x] Thống nhất yêu cầu trước khi sửa mã.
-- [ ] Hoàn tất chỉnh sửa giao diện trong `public/member.html`.
-- [ ] Kiểm tra cấu trúc HTML/CSS/JS và các thao tác tương tác.
-- [ ] Cập nhật trạng thái và commit GitHub.
+- [x] Hoàn tất chỉnh sửa giao diện trong `public/member.html`.
+- [x] Kiểm tra các vùng HTML/CSS/JS đã chỉnh sửa và giữ nguyên các chức năng hiện có.
+- [x] Cập nhật trạng thái và commit GitHub.
 
 ## 9. Lịch sử quyết định
 
