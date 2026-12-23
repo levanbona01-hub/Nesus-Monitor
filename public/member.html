@@ -114,13 +114,103 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  .side-nav button{font-size:9px}
 }
 
-</style></head><body>
+/* Refined mobile-first layout */
+html,body{min-width:320px;max-width:100%;overflow-x:hidden;scroll-behavior:smooth}
+button,input{max-width:100%;min-width:0}
+.shell{width:100%;max-width:1280px;padding:24px clamp(12px,2.5vw,30px) 42px}
+.top{padding-bottom:16px;border-bottom:1px solid #1d2d44;margin-bottom:22px}
+.layout{grid-template-columns:210px minmax(0,1fr);gap:22px}
+.sidebar{background:#0e192a;border-color:#223550;border-radius:14px;padding:12px;min-height:calc(100vh - 110px)}
+.side-nav button{border-radius:10px;font-size:13px;padding:12px}
+.main-content{min-width:0;width:100%}
+.hero{padding:20px 21px;margin:0 0 16px;border:1px solid #263d5c;border-radius:16px;background:linear-gradient(115deg,#142945,#101d30 70%);align-items:center}
+.hero h2{font-size:clamp(20px,2.2vw,26px);letter-spacing:-.5px}
+.hero p{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#syncAll{min-height:44px;padding:11px 17px;white-space:normal}
+.grid{gap:12px}
+.grid>.card{min-width:0;background:#101d30;border-color:#233852;box-shadow:none}
+.metric{font-size:clamp(18px,2vw,25px);line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.metric-label{line-height:1.35}
+.notice{line-height:1.55;overflow-wrap:anywhere}
+.section{margin-top:20px}
+.sectionhead{margin-bottom:12px}
+.sectionhead h3{font-size:16px;letter-spacing:-.2px}
+.tablewrap{border-radius:13px}
+.table{min-width:680px}
+.table th{font-size:10px;padding:11px}
+.table td{font-size:12px;padding:12px 10px}
+.addr{overflow-wrap:anywhere;word-break:break-all}
+input{font-size:16px}
+#detail{scroll-margin-top:14px}
+@media(max-width:850px){
+ .layout{display:block}
+ .sidebar{position:fixed;z-index:30;left:0;right:0;top:auto;bottom:0;min-height:0;height:auto;margin:0;border-radius:16px 16px 0 0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(9,18,32,.97);backdrop-filter:blur(18px);box-shadow:0 -8px 30px #0007}
+ .side-title{display:none}
+ .side-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible}
+ .side-nav button{display:flex;align-items:center;justify-content:center;gap:7px;flex-direction:row;width:100%;min-width:0;padding:10px 5px;font-size:12px;line-height:1.2;white-space:normal;text-align:center}
+ .side-nav button span{font-size:16px;line-height:1}
+}
+@media(max-width:700px){
+ body{font-size:13px;padding-bottom:0}
+ .shell,#app.shell{width:100%;max-width:100%;padding:12px 12px 104px;margin:0}
+ .top{margin-bottom:13px;padding-bottom:12px;gap:8px}
+ .logo{width:34px;height:34px;min-width:34px;font-size:18px;border-radius:10px}
+ .brand{min-width:0}.brand h1{font-size:15px}.brand p{font-size:9px}
+ #logout{font-size:11px;padding:7px 9px}
+ .hero{padding:15px;margin:0 0 11px;gap:12px;border-radius:14px}
+ .hero h2{font-size:19px;line-height:1.25;margin:4px 0}
+ .hero p{font-size:11px;line-height:1.45}
+ .eyebrow{font-size:9px}
+ #syncAll{width:100%;min-height:42px;font-size:12px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .grid>.card{padding:11px;border-radius:12px}
+ .metric-label{font-size:10px;line-height:1.3}
+ .metric{font-size:clamp(15px,4.6vw,19px);margin-top:5px;line-height:1.2;letter-spacing:-.3px}
+ .hint{font-size:10px;line-height:1.4;margin-top:5px}
+ .notice{font-size:10px;line-height:1.5;padding:10px 11px;margin-top:11px;border-radius:11px}
+ .section{margin-top:16px}
+ .sectionhead{align-items:center;flex-direction:row;gap:8px}
+ .sectionhead h3{font-size:14px}.sectionhead p{font-size:10px;line-height:1.4}
+ .sectionhead button{font-size:10px;padding:7px 9px}
+ .tablewrap{overflow:visible;border:0;background:transparent}
+ .table{display:block;width:100%;min-width:0}.table thead{display:none}
+ .table tbody{display:grid;gap:9px}
+ .table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:#101d30;border:1px solid #263b56;border-radius:12px;padding:7px 10px;min-width:0}
+ .table tbody td{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px 5px;border-top:1px solid #20334d;font-size:11px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+ .table tbody td:first-child{grid-column:1/-1;border-top:0}.table tbody td:last-child{grid-column:1/-1}
+ #walletRows td:nth-child(1)::before{content:"ĐỊA CHỈ VÍ";font-size:9px;color:var(--muted);letter-spacing:.45px}
+ #walletRows td:nth-child(2)::before{content:"PI KHẢ DỤNG";font-size:9px;color:var(--muted)}
+ #walletRows td:nth-child(3)::before{content:"PI ĐANG KHÓA";font-size:9px;color:var(--muted)}
+ #walletRows td:nth-child(4)::before{content:"TỔNG PI";font-size:9px;color:var(--muted)}
+ #walletRows td:nth-child(5)::before{content:"TRẠNG THÁI";font-size:9px;color:var(--muted)}
+ #walletRows td:nth-child(6)::before{content:"ĐỒNG BỘ GẦN NHẤT";font-size:9px;color:var(--muted)}
+ #walletRows td:nth-child(7) button{width:100%;min-height:38px;font-size:11px}
+ .addr{font-size:10px;line-height:1.4;word-break:break-all}
+ .pill{font-size:9px;padding:4px 7px;white-space:normal}
+ .plan-grid{grid-template-columns:1fr;gap:9px}
+ .plan-card{padding:12px;border-radius:12px}.plan-card h3{font-size:15px}
+ .plan-price{font-size:21px}.plan-meta{gap:6px}.plan-meta div{padding:8px}
+ .plan-meta b{font-size:12px;overflow-wrap:anywhere}
+ .plan-desc{font-size:11px;line-height:1.4}
+ .formrow{grid-template-columns:minmax(0,1fr);gap:10px}
+ .formrow button{width:100%;min-height:42px}
+ .field label{font-size:11px}input{font-size:16px;min-height:42px}
+ .detailgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .detailbox{padding:9px}.detailbox b{font-size:12px;overflow-wrap:anywhere}
+ .table tbody td{max-width:100%}
+}
+@media(max-width:360px){
+ .shell,#app.shell{padding-left:9px;padding-right:9px}
+ .hero{padding:12px}.grid{gap:6px}.grid>.card{padding:9px}
+ .metric{font-size:15px}.side-nav button{font-size:10px;gap:4px}
+ .table tbody tr{padding:6px 8px}.table tbody td{font-size:10px;padding:7px 4px}
+}</style></head><body>
 <div id="login" class="shell"><div class="card login"><div class="brand"><div class="logo">π</div><div><h1>Nexus Monitor</h1><p>MEMBER DASHBOARD</p></div></div><h2>Đăng nhập bằng Pi</h2><p class="muted">Mở trang này trong Pi Browser và xác thực tài khoản Pi của bạn.</p><button id="loginBtn" class="primary" style="width:100%">Đăng nhập Pi</button><div class="hint">Không yêu cầu passphrase hoặc private key. Dữ liệu ví được truy vấn từ Pi Mainnet.</div></div></div>
 <div id="app" class="shell" hidden><header class="top"><div class="brand"><div class="logo">π</div><div><h1>Nexus Monitor</h1><p>TRUNG TÂM THÀNH VIÊN</p></div></div><div class="actions"><span id="accountLabel" class="muted"></span><button id="logout">Đăng xuất</button></div></header>
 <div class="layout"><aside class="sidebar"><div class="side-title">MENU THÀNH VIÊN</div><nav class="side-nav"><button class="active" data-page="overview"><span>⌂</span>Tổng quan</button><button data-page="plans"><span>◇</span>Mua gói</button><button data-page="addwallet"><span>＋</span>Thêm địa chỉ ví</button></nav></aside><main class="main-content"><section id="page-overview" class="page-section active"><div class="hero"><div><div class="eyebrow">Member account</div><h2 id="welcome">Tổng quan tài khoản</h2><p id="planLabel">Đang tải thông tin gói dịch vụ…</p></div><button id="syncAll" class="primary">↻ Đồng bộ tất cả ví</button></div>
 <div class="grid"><div class="card"><div class="metric-label">Tổng số ví</div><div class="metric" id="mWallets">0</div><div class="hint">Ví thuộc tài khoản này</div></div><div class="card"><div class="metric-label">Tổng Pi</div><div class="metric" id="mTotal">0 π</div><div class="hint">Khả dụng + đang khóa</div></div><div class="card"><div class="metric-label">Pi khả dụng</div><div class="metric" id="mAvailable">0 π</div><div class="hint">Tổng từ các ví</div></div><div class="card"><div class="metric-label">Pi đang khóa</div><div class="metric" id="mLocked">0 π</div><div class="hint">Tổng từ các ví</div></div></div>
 <div class="notice">Một lần nhấn “Đồng bộ tất cả ví” sẽ gửi một yêu cầu đồng bộ cho toàn bộ ví thuộc tài khoản này. Không có nút đồng bộ riêng từng ví. Thời gian chờ giữa các lần đồng bộ phụ thuộc gói dịch vụ.</div>
-<div class="section"><div class="section"><div class="sectionhead"><div><h3>Ví của tôi</h3><p>Danh sách tất cả ví thuộc tài khoản.</p></div></div><div class="tablewrap"><table class="table"><thead><tr><th>Ví</th><th>Khả dụng</th><th>Đang khóa</th><th>Tổng Pi</th><th>Trạng thái</th><th>Đồng bộ gần nhất</th><th>Chi tiết</th></tr></thead><tbody id="walletRows"><tr><td colspan="7" class="muted">Đang tải…</td></tr></tbody></table></div></div></div>
+<div class="section"><div class="sectionhead"><div><h3>Ví của tôi</h3><p>Danh sách tất cả ví thuộc tài khoản.</p></div></div><div class="tablewrap"><table class="table"><thead><tr><th>Ví</th><th>Khả dụng</th><th>Đang khóa</th><th>Tổng Pi</th><th>Trạng thái</th><th>Đồng bộ gần nhất</th><th>Chi tiết</th></tr></thead><tbody id="walletRows"><tr><td colspan="7" class="muted">Đang tải…</td></tr></tbody></table></div></div>
 </section><section id="page-plans" class="page-section"><div class="section" id="plansSection"><div class="sectionhead"><div><h3>Gói dịch vụ</h3><p>Các gói đang được quản trị viên công khai.</p></div><button id="refreshPlans">↻ Làm mới gói</button></div><div id="plansStatus" class="notice">Đang tải danh sách gói…</div><div id="plansGrid" class="plan-grid"></div><div class="hint">Thanh toán Pi Testnet chưa được tích hợp. Bạn có thể xem các gói tại đây; chức năng mua sẽ được mở sau khi hoàn thiện thanh toán.</div></div>
 </section><section id="page-addwallet" class="page-section"><div class="section"><div class="sectionhead"><div><h3>Thêm địa chỉ ví</h3><p>Quản lý ví thuộc tài khoản thành viên.</p></div></div>
 <div id="addPanel" class="card"><div class="formrow"><div class="field"><label>Tên ví</label><input id="walletName" placeholder="Ví cá nhân"></div><div class="field"><label>Địa chỉ ví Pi Mainnet</label><input id="walletAddress" placeholder="G..."></div><button id="addWallet" class="primary">Lưu ví</button></div><div class="hint">Chỉ nhập địa chỉ công khai Pi. Không nhập passphrase/private key.</div></div>
