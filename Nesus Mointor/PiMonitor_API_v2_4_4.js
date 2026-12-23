@@ -27,6 +27,14 @@ export default {
       if (url.pathname === '/api/public/config' && method === 'GET') {
         return json({success:true,piSandbox:String(env.PI_SANDBOX??'true').toLowerCase()==='true',piAppConfigured:Boolean(env.PI_APP_ID)});
       }
+      // Public catalog: only active plans explicitly published by an administrator.
+      if (url.pathname === '/api/public/plans' && method === 'GET') {
+        await ensureMemberSchema(env);
+        const r = await env.DB.prepare(`SELECT id,plan_code,plan_name,description,price_amount,price_currency,billing_period,
+          wallet_limit,node_limit,history_limit,sync_cooldown_seconds,features_json
+          FROM plans WHERE is_active=1 AND is_public=1 ORDER BY sort_order,id`).all();
+        return json({success:true,plans:r.results||[]});
+      }
       if (url.pathname === '/api/health' && method === 'GET') {
         const r = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
         return json({ success: true, version: '2.4.4', database: 'pi-monitoring-db', tables: (r.results || []).map(x => x.name) });
@@ -51,7 +59,7 @@ export default {
         const member=memberAuth.member;
         if(member.status!=='active') return error('Tài khoản thành viên đã bị khóa.',403);
         if(url.pathname==='/api/member/me' && method==='GET'){
-          const info=await env.DB.prepare(`SELECT m.id,m.pi_uid,m.username,m.role,m.status,m.created_at,m.last_login_at,
+          const info=await env.DB.prepare(`SELECT m.id,m.plan_id,m.pi_uid,m.username,m.role,m.status,m.created_at,m.last_login_at,
             p.plan_code,p.plan_name,p.wallet_limit,p.history_limit,p.sync_cooldown_seconds,
             (SELECT COUNT(*) FROM wallets w WHERE w.member_id=m.id) AS wallet_count
             FROM members m LEFT JOIN plans p ON p.id=m.plan_id WHERE m.id=?`).bind(member.id).first();
