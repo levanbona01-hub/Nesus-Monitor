@@ -112,4 +112,5 @@
 - Sửa lịch sử giao dịch: xác định màu và dấu chỉ dựa trên dấu âm/dương của `asset_amount`, không suy đoán chiều giao dịch từ chuỗi `change_type/effect_type`. Số âm màu đỏ, số không âm màu xanh; giữ nguyên dấu của dữ liệu.
 - Đã đối chiếu API: trạng thái đồng bộ thực tế là `success/failed`; tài sản native của Pi được API gán mã `PI`. Giao diện tiếp tục lấy mã tài sản trực tiếp từ `asset_code` của API.
 - Cập nhật trực tiếp trên nhánh `main`; không thay đổi API, không deploy Cloudflare.
-- Commit sửa lỗi: `7676d8a06758265105bbcb03fb72486a4a5e4add`.
+- Commit sửa lỗi CSS ví: `7676d8a06758265105bbcb03fb72486a4a5e4add`.
+- Commit điều chỉnh đúng 4 hàng dữ liệu dọc theo yêu cầu: `51ec4eb14bf0b68127a0ce392ee19b214fc816e9`.
