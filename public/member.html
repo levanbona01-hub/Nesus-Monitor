@@ -130,6 +130,7 @@ button,input{max-width:100%;min-width:0}
 .grid{gap:12px}
 .grid>.card{min-width:0;background:#101d30;border-color:#233852;box-shadow:none}
 .metric{font-size:clamp(18px,2vw,25px);line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.wallet-value{display:inline-block;font-size:clamp(18px,2vw,25px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.3px;overflow-wrap:anywhere}
 .metric-label{line-height:1.35}
 .notice{line-height:1.55;overflow-wrap:anywhere}
 .section{margin-top:20px}
@@ -185,7 +186,7 @@ input{font-size:16px}
 
  #walletRows td:nth-child(5)::before{content:"ĐỒNG BỘ GẦN NHẤT";font-size:9px;color:var(--muted)}
  #walletRows td:nth-child(6) button{width:100%;min-height:38px;font-size:11px}
- .addr{font-size:11px;line-height:1.4;word-break:break-all}.wallet-name{font-size:17px}.wallet-value{font-size:clamp(17px,5vw,22px);line-height:1.2}
+ .addr{font-size:11px;line-height:1.4;word-break:break-all}.wallet-name{font-size:17px}.wallet-value{font-size:clamp(15px,4.6vw,19px);font-weight:800;line-height:1.2;letter-spacing:-.3px}
  .pill{font-size:9px;padding:4px 7px;white-space:normal}
  .plan-grid{grid-template-columns:1fr;gap:9px}
  .plan-card{padding:12px;border-radius:12px}.plan-card h3{font-size:15px}
@@ -202,7 +203,7 @@ input{font-size:16px}
 @media(max-width:360px){
  .shell,#app.shell{padding-left:9px;padding-right:9px}
  .hero{padding:12px}.grid{gap:6px}.grid>.card{padding:9px}
- .metric{font-size:15px}.side-nav button{font-size:10px;gap:4px}
+ .metric,.wallet-value{font-size:15px}.side-nav button{font-size:10px;gap:4px}
  .table tbody tr{padding:6px 8px}.table tbody td{font-size:10px;padding:7px 4px}
 }</style></head><body>
 <div id="login" class="shell"><div class="card login"><div class="brand"><div class="logo">π</div><div><h1>Nexus Monitor</h1><p>MEMBER DASHBOARD</p></div></div><h2>Đăng nhập bằng Pi</h2><p class="muted">Mở trang này trong Pi Browser và xác thực tài khoản Pi của bạn.</p><button id="loginBtn" class="primary" style="width:100%">Đăng nhập Pi</button><div class="hint">Không yêu cầu passphrase hoặc private key. Dữ liệu ví được truy vấn từ Pi Mainnet.</div></div></div>
