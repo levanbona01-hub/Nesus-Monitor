@@ -104,3 +104,12 @@
 - Chỉ sửa giao diện Member trong `public/member.html`; không thay đổi API/nghiệp vụ nếu không cần thiết.
 - Giữ ba mục menu hiện có và các chức năng đăng nhập, đồng bộ, thêm ví, xem chi tiết.
 - Người dùng tự lấy file HTML từ GitHub để cập nhật Cloudflare Dashboard; không yêu cầu trợ lý upload Cloudflare.
+
+
+## 11. Sửa lỗi sau khi đối chiếu bản HTML người dùng đã upload (2026-12-23)
+- Phát hiện lỗi triển khai: danh sách ví được render thành `article.wallet-card` bên trong `#walletRows` (div), nhưng CSS trước đó lại nhắm vào `#walletRows tbody tr`; do đó các quy tắc hiển thị danh sách ví không tác động đến phần tử thực tế.
+- Bổ sung CSS đúng cho `wallet-list`, `wallet-card`, `wallet-head`, `wallet-identity`, `wallet-lines`, `wallet-line` và nút `XEM CHI TIẾT`; bố cục 2 cột trên điện thoại cho 4 mục số liệu, nhãn nhỏ phía trên và giá trị lớn phía dưới.
+- Sửa lịch sử giao dịch: xác định màu và dấu chỉ dựa trên dấu âm/dương của `asset_amount`, không suy đoán chiều giao dịch từ chuỗi `change_type/effect_type`. Số âm màu đỏ, số không âm màu xanh; giữ nguyên dấu của dữ liệu.
+- Đã đối chiếu API: trạng thái đồng bộ thực tế là `success/failed`; tài sản native của Pi được API gán mã `PI`. Giao diện tiếp tục lấy mã tài sản trực tiếp từ `asset_code` của API.
+- Cập nhật trực tiếp trên nhánh `main`; không thay đổi API, không deploy Cloudflare.
+- Commit sửa lỗi: `7676d8a06758265105bbcb03fb72486a4a5e4add`.
