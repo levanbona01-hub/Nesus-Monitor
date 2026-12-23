@@ -27,6 +27,13 @@ export default {
       if (url.pathname === '/api/public/config' && method === 'GET') {
         return json({success:true,piSandbox:String(env.PI_SANDBOX??'true').toLowerCase()==='true',piAppConfigured:Boolean(env.PI_APP_ID)});
       }
+      // Public catalog: only active plans explicitly published by an administrator.
+      if (url.pathname === '/api/public/plans' && method === 'GET') {
+        const r = await env.DB.prepare(`SELECT id,plan_code,plan_name,description,price_amount,price_currency,billing_period,
+          wallet_limit,node_limit,history_limit,sync_cooldown_seconds,features_json
+          FROM plans WHERE is_active=1 AND is_public=1 ORDER BY sort_order,id`).all();
+        return json({success:true,plans:r.results||[]});
+      }
       if (url.pathname === '/api/health' && method === 'GET') {
         const r = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
         return json({ success: true, version: '2.4.4', database: 'pi-monitoring-db', tables: (r.results || []).map(x => x.name) });
